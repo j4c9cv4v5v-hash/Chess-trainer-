@@ -740,6 +740,12 @@
         grid-template-columns: repeat(3, 1fr);
       }
     }
+    #courseScreen [hidden], #specialActions[hidden] { display: none !important; }
+    .course-caption { margin-top: 8px; font-size: 14px; }
+    #courseOptions .secondary-button { margin: 0 0 8px; text-align: start; }
+    #courseOptions .secondary-button:disabled { opacity: .7; }
+    .course-static { display: flex; align-items: center; justify-content: center; }
+    .matching-pawn { color: #22314b !important; background-image: repeating-linear-gradient(135deg, transparent 0 7px, rgba(20,35,65,.17) 7px 10px) !important; }
   </style>
 </head>
 
@@ -887,49 +893,49 @@
           <div id="level3Status" class="level-status">🔒</div>
         </button>
 
-        <button class="level-card locked" onclick="openFutureLevel(4)">
+        <button id="level4Card" class="level-card locked" onclick="openFutureLevel(4)">
           <div class="level-number">4</div>
           <div class="level-info">
             <strong>שח ושח־מט</strong>
             <span>לזהות שח ולהגן על המלך</span>
           </div>
-          <div class="level-status">🔒</div>
+          <div id="level4Status" class="level-status">🔒</div>
         </button>
 
-        <button class="level-card locked" onclick="openFutureLevel(5)">
+        <button id="level5Card" class="level-card locked" onclick="openFutureLevel(5)">
           <div class="level-number">5</div>
           <div class="level-info">
             <strong>ניהול איומים</strong>
             <span>כמה כלים מותקפים ומה חשוב יותר</span>
           </div>
-          <div class="level-status">🔒</div>
+          <div id="level5Status" class="level-status">🔒</div>
         </button>
 
-        <button class="level-card locked" onclick="openFutureLevel(6)">
+        <button id="level6Card" class="level-card locked" onclick="openFutureLevel(6)">
           <div class="level-number">6</div>
           <div class="level-info">
             <strong>לחשוב מהלך קדימה</strong>
             <span>מה היריב יכול לעשות אחרי המהלך שלי?</span>
           </div>
-          <div class="level-status">🔒</div>
+          <div id="level6Status" class="level-status">🔒</div>
         </button>
 
-        <button class="level-card locked" onclick="openFutureLevel(7)">
+        <button id="level7Card" class="level-card locked" onclick="openFutureLevel(7)">
           <div class="level-number">7</div>
           <div class="level-info">
             <strong>בניית התקפה</strong>
             <span>איך ליצור איום ולא רק להגיב</span>
           </div>
-          <div class="level-status">🔒</div>
+          <div id="level7Status" class="level-status">🔒</div>
         </button>
 
-        <button class="level-card locked" onclick="openFutureLevel(8)">
+        <button id="level8Card" class="level-card locked" onclick="openFutureLevel(8)">
           <div class="level-number">8</div>
           <div class="level-info">
             <strong>פתיחת משחק</strong>
             <span>עקרונות לפתיחה נכונה</span>
           </div>
-          <div class="level-status">🔒</div>
+          <div id="level8Status" class="level-status">🔒</div>
         </button>
 
       </div>
@@ -1119,11 +1125,7 @@
 
         <div id="specialPracticeInstruction" class="subtitle"></div>
 
-        <div class="streak">
-          <div id="specialDot1" class="streak-dot"></div>
-          <div id="specialDot2" class="streak-dot"></div>
-          <div id="specialDot3" class="streak-dot"></div>
-        </div>
+        
 
         <div id="specialBoardNote" class="special-board-note" style="display:none;"></div>
       </div>
@@ -1141,9 +1143,13 @@
         </div>
       </div>
 
-      <div id="specialFeedbackBox" class="feedback">
+      <div id="specialFeedbackBox" class="feedback" role="status" aria-live="polite">
         <strong>התור שלך</strong>
         בחרי את המהלך הנכון.
+      </div>
+      <div id="specialActions" hidden>
+        <button class="primary-button" onclick="completeCurrentSpecialMove()">הבנתי, נמשיך</button>
+        <button class="secondary-button" onclick="startSpecialPractice(true)">לנסות שוב</button>
       </div>
 
     </div>
@@ -1167,6 +1173,37 @@
         למסלול הלימוד
       </button>
 
+    </div>
+  </section>
+
+  <section id="courseScreen" class="screen">
+    <div class="topbar">
+      <button class="back-button" onclick="showLevels()" aria-label="חזרה למסלול הלימוד">→</button>
+      <div class="topbar-title" id="courseTitle"></div>
+      <div style="width:44px"></div>
+    </div>
+    <div class="practice-wrap">
+      <div class="practice-head" id="courseLesson">
+        <p id="courseExplanation"></p>
+        <button class="primary-button" onclick="beginCoursePractice()">לתרגול</button>
+      </div>
+      <div id="coursePractice" hidden>
+        <div class="practice-head">
+          <div class="subtitle" id="courseProgress"></div>
+          <h2 id="courseQuestion" class="practice-title"></h2>
+        </div>
+        <div id="courseBoard" class="board" role="group" aria-label="לוח מהצד הלבן"></div>
+        <p class="subtitle course-caption">הלוח מציג רק את הכלים שחשובים לתרגיל. הלבן מלמטה.</p>
+        <div id="courseOptions"></div>
+        <div id="courseFeedback" class="feedback" aria-live="polite" role="status"></div>
+        <button id="courseNext" hidden class="primary-button" onclick="nextCourseQuestion()">לשאלה הבאה</button>
+      </div>
+      <div id="courseDone" class="card completion" hidden>
+        <h2 id="courseDoneHeading"></h2>
+        <p id="courseDoneText"></p>
+        <button id="courseNextStage" class="primary-button">לשלב הבא</button>
+        <button class="secondary-button" onclick="showLevels()">למסלול הלימוד</button>
+      </div>
     </div>
   </section>
 
@@ -1350,13 +1387,263 @@
     8: "פתיחת משחק"
   };
 
+  const courseData = {
+  "3": {
+    "lesson": "אוכלים כלי יריב כשמסיימים את המהלך במשבצת שלו. כלי לא יכול לקפוץ מעל כלי אחר, חוץ מהפרש. רגלי אוכל משבצת אחת באלכסון. צברי ארבע תשובות נכונות ברצף.",
+    "capture": [
+      [
+        "rook",
+        "d4",
+        "d7",
+        "h7",
+        "צריח נע בקו ישר, לכן הוא יכול לאכול את הכלי שמעליו באותו טור."
+      ],
+      [
+        "bishop",
+        "d4",
+        "g7",
+        "d7",
+        "רץ נע באלכסון. ספרי שלוש משבצות מ־d4 עד g7."
+      ],
+      [
+        "knight",
+        "d4",
+        "f5",
+        "f6",
+        "פרש נע בצורת ר׳: שתי משבצות בכיוון אחד ואז אחת בכיוון השני."
+      ],
+      [
+        "queen",
+        "b2",
+        "e5",
+        "c5",
+        "מלכה יכולה לנוע באלכסון כמו רץ וגם בקווים ישרים כמו צריח."
+      ],
+      [
+        "king",
+        "e4",
+        "e5",
+        "e6",
+        "המלך זז משבצת אחת בלבד. בדוגמה הזאת e5 אינה מותקפת אחרי האכילה."
+      ],
+      [
+        "pawn",
+        "d4",
+        "c5",
+        "d5",
+        "רגלי אוכל באלכסון, לא ישר קדימה. הכלי ב־d5 דווקא חוסם את הרגלי."
+      ]
+    ]
+  },
+  "4": {
+    "lesson": "שח הוא איום על המלך. בשח חייבים להסיר את האיום: להזיז את המלך, לחסום את הקו, או לאכול את הכלי המאיים. אם אין דרך חוקית להינצל, זה שח־מט.",
+    "quiz": [
+      [
+        "wking:e1 brook:e8",
+        "הלבן בתור. האם המלך הלבן בשח?",
+        [
+          "כן, הצריח השחור תוקף באותו טור",
+          "לא, הצריח רחוק מדי",
+          "לא, רק מלכה יכולה לתת שח"
+        ],
+        0,
+        "צריח יכול לתקוף לכל אורך טור פנוי. המרחק לא משנה."
+      ],
+      [
+        "wking:e1 brook:e8 wbishop:b2",
+        "איך הרץ הלבן יכול לחסום את השח?",
+        [
+          "לעבור ל־e5",
+          "לעבור ל־a3",
+          "לאכול את הצריח ב־e8"
+        ],
+        0,
+        "המסלול b2–c3–d4–e5 אלכסוני ופנוי. הרץ ב־e5 חוסם את הצריח."
+      ],
+      [
+        "bking:h8 wqueen:g7 wking:f6",
+        "השחור בתור. מה המצב?",
+        [
+          "שח־מט",
+          "שח, אבל המלך יכול לאכול את המלכה",
+          "פט: המלך לא בשח"
+        ],
+        0,
+        "המלכה תוקפת את h8, h7 ו־g8. המלך הלבן מגן על המלכה ב־g7."
+      ],
+      [
+        "bking:h8 wqueen:f7 wking:g6",
+        "השחור בתור ואין לו מהלך חוקי. האם זה מט?",
+        [
+          "לא. זה פט כי המלך לא בשח",
+          "כן. כל מצב בלי מהלכים הוא מט",
+          "כן, כי המלכה קרובה"
+        ],
+        0,
+        "ב־h8 המלך אינו בשח. בלי מהלך חוקי ובלי שח, התוצאה היא תיקו בפט."
+      ]
+    ]
+  },
+  "5": {
+    "lesson": "לפני שמזיזים כלי, שואלים מה היריב מאיים. קודם מטפלים בשח, אחר כך בודקים איזה כלי עלול להילקח ומה האיום הכי יקר.",
+    "quiz": [
+      [
+        "wking:e1 brook:e8 wqueen:d4 bknight:f5",
+        "המלך הלבן בשח והמלכה מאוימת. במה מטפלים קודם?",
+        [
+          "בשח על המלך",
+          "באיום על המלכה",
+          "משחקים כל מהלך התקפי"
+        ],
+        0,
+        "כל מהלך שלא מסיר את השח אינו חוקי, גם אם המלכה מותקפת."
+      ],
+      [
+        "wqueen:c3 wrook:e3 bpawn:d4",
+        "הרגלי השחור ב־d4 מאיים על שני כלים. אם מצילים רק אחד, למי בדרך כלל נותנים עדיפות?",
+        [
+          "למלכה",
+          "לצריח",
+          "שניהם בעלי אותו ערך"
+        ],
+        0,
+        "מלכה שווה בדרך כלל כ־9 נקודות וצריח כ־5. במשחק אמיתי בודקים גם תגובות ואיומי מט."
+      ],
+      [
+        "wrook:d2 wpawn:c2 bknight:f3",
+        "הפרש השחור תוקף את הצריח ב־d2. איזה כלי לבן כבר מגן על המשבצת הזאת?",
+        [
+          "הרגלי ב־c2 לא מגן; אף כלי בתרשים לא מגן",
+          "הרגלי מגן ישר הצידה",
+          "הצריח מגן על עצמו"
+        ],
+        0,
+        "רגלי לבן ב־c2 תוקף את b3 ואת d3, לא את d2."
+      ]
+    ]
+  },
+  "6": {
+    "lesson": "לפני מהלך, דמייני את הלוח אחריו ושאלי: מה השח, האכילה או האיום הכי חזק של היריב?",
+    "quiz": [
+      [
+        "wqueen:d1 bpawn:c5",
+        "אם המלכה הלבנה עוברת מ־d1 ל־d4, מה יכול הרגלי השחור לעשות?",
+        [
+          "לאכול את המלכה מ־c5 ל־d4",
+          "להתקדם ל־c4 ולאכול את המלכה",
+          "אין לו מהלך מתאים"
+        ],
+        0,
+        "רגלי שחור אוכל אלכסונית לכיוון השורות הנמוכות. d4 צמודה באלכסון ל־c5."
+      ],
+      [
+        "wrook:a1 bknight:c5",
+        "אם הצריח הלבן עובר ל־a4, מה יכול הפרש השחור לעשות?",
+        [
+          "לאכול אותו מ־c5 ל־a4",
+          "לאכול אותו רק אם הדרך פנויה",
+          "הוא לא יכול להגיע ל־a4"
+        ],
+        0,
+        "מ־c5 ל־a4 זה שתי משבצות הצידה ואחת לאורך: קפיצה חוקית לפרש."
+      ],
+      [
+        "wqueen:d4 wpawn:d3 brook:a5",
+        "מה לבדוק לפני שהמלכה עוברת ל־d5?",
+        [
+          "האם הצריח השחור יכול לאכול אותה לאורך שורה 5",
+          "האם הרגלי הלבן יכול לקפוץ מעל המלכה",
+          "האם המלכה יכולה להפוך לפרש"
+        ],
+        0,
+        "הצריח ב־a5 שולט ב־d5 אם המשבצות שביניהם פנויות."
+      ]
+    ]
+  },
+  "7": {
+    "lesson": "התקפה טובה מכריחה את היריב להגיב. אפשר לתקוף שני כלים במהלך אחד (מזלג), או לרתק כלי למלך שמאחוריו.",
+    "quiz": [
+      [
+        "wknight:e5 bking:d8 bqueen:h8",
+        "איזה מהלך של הפרש יוצר שח וגם תוקף את המלכה?",
+        [
+          "הפרש ל־f7",
+          "הפרש ל־g4",
+          "הפרש ל־c4"
+        ],
+        0,
+        "פרש ב־f7 תוקף גם את d8 וגם את h8. זה מזלג של המלך והמלכה."
+      ],
+      [
+        "wbishop:b5 bknight:c6 bking:e8",
+        "למה הפרש השחור ב־c6 מרותק?",
+        [
+          "אם יזוז, הרץ יתקוף את המלך שב־e8",
+          "כי פרש לא יכול לקפוץ מעל רץ",
+          "כי פרש זז רק קדימה"
+        ],
+        0,
+        "הפרש חוסם את האלכסון b5–c6–d7–e8. הזזתו תחשוף את המלך לשח."
+      ],
+      [
+        "wqueen:e4 wrook:e1",
+        "אם המלכה תתקדם ל־e6 והטור יישאר פנוי ביניהם, איזה יתרון יש?",
+        [
+          "הצריח יגן על המלכה מאחור",
+          "הצריח יאבד את היכולת לזוז",
+          "המלכה תהיה מוגנת מכל כיוון"
+        ],
+        0,
+        "שני כלים יכולים לעבוד יחד. הצריח מגן לאורך הטור, אבל עדיין בודקים את תגובת היריב."
+      ]
+    ]
+  },
+  "8": {
+    "lesson": "בפתיחה כדאי להיאבק על המרכז, לפתח פרשים ורצים, ולדאוג לבטיחות המלך. אלה עקרונות, לא כללים קשיחים.",
+    "quiz": [
+      [
+        "wpawn:e2 wpawn:a2 wpawn:h2",
+        "איזה מהלך נלחם ישירות על המרכז?",
+        [
+          "הרגלי ל־e4",
+          "הרגלי ל־a4",
+          "הרגלי ל־h4"
+        ],
+        0,
+        "רגלי ב־e4 עומד במרכז ותוקף את d5 ו־f5."
+      ],
+      [
+        "wknight:g1 wpawn:h2 wpawn:e4",
+        "איזה מהלך מפתח כלי ותורם לשליטה במרכז?",
+        [
+          "הפרש ל־f3",
+          "הפרש ל־h3",
+          "הרגלי ל־h3"
+        ],
+        0,
+        "ב־f3 הפרש יוצא מעמדת ההתחלה ושולט במשבצות מרכזיות, ובהן d4 ו־e5."
+      ],
+      [
+        "wking:e1 wrook:h1",
+        "נניח שההצרחה הקצרה חוקית. למה היא שימושית בפתיחה?",
+        [
+          "היא מעבירה את המלך לאגף ומכניסה את הצריח לכיוון המרכז",
+          "היא הופכת את הצריח למלכה",
+          "היא מעניקה ללבנים תור נוסף"
+        ],
+        0,
+        "המלך עובר ל־g1 והצריח ל־f1. במשחק אמיתי בודקים גם שהמלך לא עובר דרך שח."
+      ]
+    ]
+  }
+};
+
   let selectedPiece = null;
   let streak = 0;
   let isTransitioning = false;
   let settingsReturnScreen = "homeScreen";
 
   let selectedSpecial = null;
-  let specialStreak = 0;
   let specialChallenge = null;
   let specialTransitioning = false;
 
@@ -1379,7 +1666,10 @@
     return {
       ...progress,
       completedPieces,
-      completedSpecialMoves
+      completedSpecialMoves,
+      completedCourse: Array.isArray(progress.completedCourse)
+        ? [...new Set(progress.completedCourse.filter(level => Number.isInteger(level) && level >= 3 && level <= 8))]
+        : []
     };
   }
 
@@ -1431,7 +1721,7 @@
     const progress = getProgress();
     const completed = progress.completedPieces.length;
     const specialCompleted = progress.completedSpecialMoves.length;
-    const percent = Math.round((completed / 6) * 100);
+    const percent = Math.round(((completed / 6) + (specialCompleted / 3) + progress.completedCourse.length) / 8 * 100);
 
     document.getElementById("overallProgressText").textContent =
       percent + "%";
@@ -1472,6 +1762,7 @@
       level3.classList.add("locked");
       level3Status.textContent = "🔒";
     }
+    renderCourseLevelProgress(progress);
   }
 
   function openLevel1() {
@@ -1895,7 +2186,7 @@
             ${
               completed
                 ? "הושלם"
-                : "3 הצלחות רצופות"
+                : "תרגול קצר"
             }
           </span>
         </div>
@@ -1939,13 +2230,12 @@
     openSpecialLesson(selectedSpecial);
   }
 
-  function startSpecialPractice() {
-    specialStreak = 0;
+  function startSpecialPractice(retry = false) {
+    const lastSide = retry && specialChallenge?.type === "castling" ? specialChallenge.side : null;
     specialTransitioning = false;
 
-    updateSpecialStreak();
     hidePromotionPanel();
-    createSpecialChallenge();
+    createSpecialChallenge(lastSide);
 
     const move = specialMoves[selectedSpecial];
 
@@ -1964,12 +2254,13 @@
     showScreen("specialPracticeScreen");
   }
 
-  function createSpecialChallenge() {
+  function createSpecialChallenge(lastSide = null) {
+    document.getElementById("specialActions").hidden = true;
     specialTransitioning = false;
     hidePromotionPanel();
 
     if (selectedSpecial === "castling") {
-      const side = Math.random() < 0.5 ? "king" : "queen";
+      const side = lastSide ? (lastSide === "king" ? "queen" : "king") : Math.random() < 0.5 ? "king" : "queen";
 
       specialChallenge = {
         type: "castling",
@@ -2101,8 +2392,9 @@
             row === specialChallenge.enemyPawn.row &&
             col === specialChallenge.enemyPawn.col
           ) {
-            symbol = "♟";
-            square.classList.add("special-target");
+            symbol = "♙";
+            square.classList.add("special-target", "matching-pawn");
+            square.setAttribute("aria-label", "רגלי שחור");
           }
         }
 
@@ -2253,60 +2545,13 @@
   }
 
   function registerSpecialSuccess(message) {
-    specialStreak++;
-    updateSpecialStreak();
-
-    setSpecialFeedback(
-      "נכון! ✅",
-      specialStreak < 3
-        ? message
-        : "שלוש הצלחות רצופות!",
-      "good"
-    );
-
-    if (specialStreak >= 3) {
-      setTimeout(
-        completeCurrentSpecialMove,
-        1000
-      );
-      return;
-    }
-
-    setTimeout(
-      () => {
-        createSpecialChallenge();
-
-        setSpecialFeedback(
-          "התור שלך",
-          "עוד הצלחה אחת בדרך לסיום.",
-          ""
-        );
-      },
-      1000
-    );
+    specialChallenge.completed = true;
+    setSpecialFeedback("נכון! ✅", message, "good");
+    document.getElementById("specialActions").hidden = false;
   }
 
   function registerSpecialMistake(message) {
-    specialStreak = 0;
-    updateSpecialStreak();
-
-    setSpecialFeedback(
-      "לא בדיוק",
-      message,
-      "bad"
-    );
-  }
-
-  function updateSpecialStreak() {
-    for (let i = 1; i <= 3; i++) {
-      const dot =
-        document.getElementById("specialDot" + i);
-
-      dot.classList.toggle(
-        "on",
-        i <= specialStreak
-      );
-    }
+    setSpecialFeedback("לא בדיוק", message, "bad");
   }
 
   function setSpecialFeedback(title, text, type) {
@@ -2364,6 +2609,7 @@
   }
 
   function completeCurrentSpecialMove() {
+    if (!specialChallenge?.completed) return;
     const progress = getProgress();
 
     if (
@@ -2391,9 +2637,195 @@
         ? "השלמת את שלושת המהלכים המיוחדים. שלב 3 נפתח."
         : "השלמת את " +
           specialMoves[selectedSpecial].name +
-          " עם 3 הצלחות רצופות.";
+          ".";
 
     showScreen("specialCompleteScreen");
+  }
+
+
+  let courseSession = null;
+
+  function courseStageUnlocked(level, progress) {
+    if (level === 1) return true;
+    if (progress.completedPieces.length !== 6) return false;
+    if (level === 2) return true;
+    if (progress.completedSpecialMoves.length !== 3) return false;
+    for (let stage = 3; stage < level; stage++) {
+      if (!progress.completedCourse.includes(stage)) return false;
+    }
+    return level <= 8;
+  }
+
+  function renderCourseLevelProgress(progress) {
+    for (let level = 3; level <= 8; level++) {
+      const enabled = courseStageUnlocked(level, progress);
+      const card = document.getElementById("level" + level + "Card");
+      if (!card) continue;
+      card.classList.toggle("locked", !enabled);
+      document.getElementById("level" + level + "Status").textContent =
+        !enabled ? "🔒" : progress.completedCourse.includes(level) ? "✅" : "▶️";
+    }
+  }
+
+  function openCourseLevel(level) {
+    if (!courseData[level] || !courseStageUnlocked(level, getProgress())) return;
+    courseSession = { level, index: 0, streak: 0, answered: false,
+      captureOffset: level === 3 ? randomInt(0, courseData[3].capture.length - 1) : 0 };
+    document.getElementById("courseTitle").textContent = "שלב " + level + " · " + stageNames[level];
+    document.getElementById("courseExplanation").textContent = courseData[level].lesson;
+    document.getElementById("courseLesson").hidden = false;
+    document.getElementById("coursePractice").hidden = true;
+    document.getElementById("courseDone").hidden = true;
+    showScreen("courseScreen");
+  }
+
+  function beginCoursePractice() {
+    if (!courseSession || !courseStageUnlocked(courseSession.level, getProgress())) return;
+    document.getElementById("courseLesson").hidden = true;
+    document.getElementById("coursePractice").hidden = false;
+    renderCourseQuestion();
+  }
+
+  function coursePosition(raw) {
+    return Object.fromEntries(raw.split(" ").filter(Boolean).map(piece => {
+      const [token, square] = piece.split(":");
+      return [square, { side: token[0], type: token.slice(1) }];
+    }));
+  }
+
+  function currentCourseQuestion() {
+    const { level, index } = courseSession;
+    if (level === 3) {
+      const captures = courseData[3].capture;
+      const [piece, source, answer, wrong, explanation] = captures[(index + courseSession.captureOffset) % captures.length];
+      return {
+        mode: "capture", source, answer, explanation,
+        question: "לחצי על הכלי שה" + pieces[piece].name + " יכול לאכול.",
+        board: coursePosition("w" + piece + ":" + source + " bpawn:" + answer + " bpawn:" + wrong)
+      };
+    }
+    const [position, question, options, correct, explanation] = courseData[level].quiz[index];
+    return { mode: "quiz", question, options, correct, explanation, board: coursePosition(position) };
+  }
+
+  function courseSquare(row, col) {
+    return "abcdefgh"[col] + (8 - row);
+  }
+
+  function renderCourseBoard(question) {
+    const board = document.getElementById("courseBoard");
+    board.replaceChildren();
+    const black = { king: "♚", queen: "♛", rook: "♜", bishop: "♝", knight: "♞", pawn: "♟" };
+    for (let row = 0; row < 8; row++) {
+      for (let col = 0; col < 8; col++) {
+        const coordinate = courseSquare(row, col);
+        const piece = question.board[coordinate];
+        const canChoose = question.mode === "capture" && !courseSession.answered;
+        const square = document.createElement(canChoose ? "button" : "div");
+        square.className = "square " + ((row + col) % 2 === 0 ? "light" : "dark")
+          + (canChoose ? "" : " course-static");
+        if (coordinate === question.source) square.classList.add("selected");
+        if (piece) square.textContent = piece.side === "w" ? pieces[piece.type].symbol : black[piece.type];
+        square.setAttribute("aria-label", coordinate + (piece
+          ? " · " + pieces[piece.type].name + (piece.side === "w" ? " לבן" : " שחור")
+          : " · משבצת ריקה"));
+        square.dataset.square = coordinate;
+        if (canChoose) {
+          square.type = "button";
+          square.onclick = () => answerCourseQuestion(coordinate);
+        }
+        board.appendChild(square);
+      }
+    }
+  }
+
+  function renderCourseQuestion() {
+    const session = courseSession;
+    if (!session) return;
+    session.answered = false;
+    session.correct = false;
+    const question = currentCourseQuestion();
+    document.getElementById("courseProgress").textContent = session.level === 3
+      ? session.streak + " מתוך 4 הצלחות ברצף"
+      : "שאלה " + (session.index + 1) + " מתוך " + courseData[session.level].quiz.length;
+    document.getElementById("courseQuestion").textContent = question.question;
+    const options = document.getElementById("courseOptions");
+    options.replaceChildren();
+    if (question.mode === "quiz") {
+      for (let i = 0; i < question.options.length; i++) {
+        const responseIndex = (i + session.index + session.level) % question.options.length;
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "secondary-button";
+        button.textContent = question.options[responseIndex];
+        button.onclick = () => answerCourseQuestion(responseIndex);
+        options.appendChild(button);
+      }
+    }
+    const feedback = document.getElementById("courseFeedback");
+    feedback.className = "feedback";
+    feedback.textContent = question.mode === "capture"
+      ? "הכלי שלך מסומן. בחרי כלי שחור שאפשר לאכול."
+      : "בחרי את התשובה המתאימה.";
+    document.getElementById("courseNext").hidden = true;
+    renderCourseBoard(question);
+  }
+
+  function answerCourseQuestion(choice) {
+    const session = courseSession;
+    if (!session || session.answered) return;
+    const question = currentCourseQuestion();
+    if (question.mode === "capture" && choice === question.source) return;
+    const correct = question.mode === "capture" ? choice === question.answer : choice === question.correct;
+    const feedback = document.getElementById("courseFeedback");
+    feedback.className = "feedback " + (correct ? "good" : "bad");
+    if (question.mode === "quiz" && !correct) {
+      feedback.textContent = "לא בדיוק. בדקי שוב את הלוח או את הכלל ונסי תשובה אחרת.";
+      return;
+    }
+    session.answered = true;
+    session.correct = correct;
+    if (session.level === 3) {
+      session.streak = correct ? session.streak + 1 : 0;
+      document.getElementById("courseProgress").textContent = session.streak + " מתוך 4 הצלחות ברצף";
+      if (correct) {
+        question.board[question.answer] = question.board[question.source];
+        delete question.board[question.source];
+      }
+      renderCourseBoard(question);
+    }
+    document.getElementById("courseOptions").querySelectorAll("button").forEach(button => { button.disabled = true; });
+    feedback.textContent = (correct ? "נכון! " : "לא בדיוק. ") + question.explanation;
+    const next = document.getElementById("courseNext");
+    const done = session.level === 3 ? session.streak === 4 : session.index + 1 === courseData[session.level].quiz.length;
+    next.textContent = done ? "הבנתי, לסיום השלב" : "לתרגיל הבא";
+    next.hidden = false;
+  }
+
+  function nextCourseQuestion() {
+    const session = courseSession;
+    if (!session?.answered) return;
+    const done = session.level === 3 ? session.streak === 4 : session.index + 1 === courseData[session.level].quiz.length;
+    if (!done) {
+      session.index++;
+      renderCourseQuestion();
+      return;
+    }
+    const progress = getProgress();
+    if (!courseStageUnlocked(session.level, progress)) return;
+    progress.completedCourse.push(session.level);
+    saveProgress(progress);
+    document.getElementById("coursePractice").hidden = true;
+    document.getElementById("courseDone").hidden = false;
+    document.getElementById("courseDoneHeading").textContent =
+      session.level === 8 ? "סיימת את מסלול השחמט! 🎉" : "שלב " + session.level + " הושלם! 🎉";
+    document.getElementById("courseDoneText").textContent = session.level === 8
+      ? "אפשר לחזור לכל שלב לתרגול נוסף."
+      : "ההתקדמות נשמרה במכשיר הזה והשלב הבא נפתח.";
+    const next = document.getElementById("courseNextStage");
+    next.hidden = session.level === 8;
+    const nextLevel = session.level + 1;
+    next.onclick = () => openCourseLevel(nextLevel);
   }
 
   function openFutureLevel(level) {
@@ -2412,14 +2844,8 @@
       return;
     }
 
-    if (
-      level === 3 &&
-      progress.completedSpecialMoves.length === 3
-    ) {
-      document.getElementById("futureTitle").textContent =
-        "שלב 3 — " + stageNames[level];
-
-      showScreen("futureScreen");
+    if (courseData[level] && courseStageUnlocked(level, progress)) {
+      openCourseLevel(level);
       return;
     }
 
