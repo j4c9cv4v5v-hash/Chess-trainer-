@@ -746,6 +746,21 @@
     #courseOptions .secondary-button:disabled { opacity: .7; }
     .course-static { display: flex; align-items: center; justify-content: center; }
     .matching-pawn { color: #22314b !important; background-image: repeating-linear-gradient(135deg, transparent 0 7px, rgba(20,35,65,.17) 7px 10px) !important; }
+    .special-demo { padding: 12px; }
+    .special-demo h3 { margin-bottom: 10px; }
+    #specialDemoBoard { width: 100%; margin: 8px 0; box-shadow: none; }
+    #specialDemoBoard .square { cursor: default; font-size: clamp(21px, 7vw, 46px); }
+    .demo-piece { display: block; line-height: 1; position: relative; z-index: 1; }
+    .demo-origin { box-shadow: inset 0 0 0 2px #143d35; }
+    .demo-destination { box-shadow: inset 0 0 0 3px #98610c; }
+    .demo-moving { z-index: 2; }
+    .demo-narration { margin-block: 10px; }
+    .demo-narration p { color: var(--text); }
+    .demo-board-caption { font-size: 13px !important; }
+    .demo-controls { display: flex; flex-wrap: wrap; gap: 8px; }
+    .demo-controls button { margin: 0; flex: 1 1 120px; min-height: 44px; }
+    .demo-controls [aria-pressed="true"] { outline: 2px solid var(--green-dark); outline-offset: -2px; }
+    .demo-controls[hidden], .demo-controls button[hidden] { display: none !important; }
   </style>
 </head>
 
@@ -1092,6 +1107,24 @@
       <h2 id="specialLessonName" class="center"></h2>
 
       <p id="specialLessonDescription" class="subtitle center"></p>
+
+      <section class="movement-box special-demo" aria-labelledby="specialDemoTitle">
+        <h3 id="specialDemoTitle">בואי נראה על הלוח</h3>
+        <div id="specialDemoVariants" class="demo-controls" hidden>
+          <button type="button" class="secondary-button" id="specialDemoShort" onclick="selectSpecialDemo('short')">הצרחה קצרה</button>
+          <button type="button" class="secondary-button" id="specialDemoLong" onclick="selectSpecialDemo('long')">הצרחה ארוכה</button>
+        </div>
+        <div id="specialDemoBoard" class="board" aria-hidden="true"></div>
+        <p class="demo-board-caption">לבן למטה. מוצגים רק הכלים הדרושים להדגמה.</p>
+        <div class="demo-narration" role="status" aria-live="polite" aria-atomic="true">
+          <strong id="specialDemoStep"></strong>
+          <p id="specialDemoExplanation"></p>
+        </div>
+        <div class="demo-controls">
+          <button type="button" id="specialDemoNext" class="primary-button" onclick="advanceSpecialDemo()">להראות את מהלך היריב</button>
+          <button type="button" id="specialDemoReplay" class="secondary-button" onclick="replaySpecialDemo()" hidden>להתחיל שוב</button>
+        </div>
+      </section>
 
       <div class="movement-box">
         <strong>איך זה עובד?</strong>
@@ -2196,6 +2229,133 @@
     });
   }
 
+  // A compact diagram for each rule: Black to move, then White's response.
+  const specialDemos = {
+    short: {
+      setup: "bking:e8 bpawn:a7 wking:e1 wrook:h1",
+      frames: [
+        ["עמדת התחלה", "המלך הלבן ב־e1 והצריח ב־h1. שניהם עוד לא זזו, הדרך פנויה, והמלך אינו בשח.", []],
+        ["1 · המהלך של השחור", "הרגלי השחור מתקדם מ־a7 ל־a6. זה מהלך רגיל, לא תנאי להצרחה.", [["a7","a6"]]],
+        ["2 · התגובה שלך: הצרחה קצרה", "המלך הלבן זז שתי משבצות מ־e1 ל־g1, והצריח עובר מ־h1 ל־f1. שני הכלים זזים באותו תור.", [["e1","g1"],["h1","f1"]]]
+      ]
+    },
+    long: {
+      setup: "bking:e8 bpawn:h7 wking:e1 wrook:a1",
+      frames: [
+        ["עמדת התחלה", "המלך הלבן ב־e1 והצריח ב־a1. שניהם עוד לא זזו, הדרך פנויה, והמלך אינו בשח.", []],
+        ["1 · המהלך של השחור", "הרגלי השחור מתקדם מ־h7 ל־h6. הוא לא תוקף אף משבצת שהמלך צריך לעבור בה.", [["h7","h6"]]],
+        ["2 · התגובה שלך: הצרחה ארוכה", "המלך הלבן זז שתי משבצות מ־e1 ל־c1, והצריח עובר מ־a1 ל־d1 באותו מהלך.", [["e1","c1"],["a1","d1"]]]
+      ]
+    },
+    promotion: {
+      setup: "bking:h7 wking:h1 wpawn:a7",
+      frames: [
+        ["עמדת התחלה", "הרגלי הלבן ב־a7, משבצת אחת לפני השורה האחרונה. השחור בתור.", []],
+        ["1 · המהלך של השחור", "המלך השחור זז מ־h7 ל־h6. הדרך של הרגלי הלבן ל־a8 עדיין פנויה.", [["h7","h6"]]],
+        ["2 · התגובה שלך: קידום רגלי", "הרגלי הלבן מתקדם מ־a7 ל־a8 והופך מיד למלכה בדוגמה הזאת. אפשר לבחור גם צריח, רץ או פרש.", [["a7","a8","queen"]]]
+      ]
+    },
+    enPassant: {
+      setup: "bking:h8 bpawn:d7 wking:h1 wpawn:e5",
+      frames: [
+        ["עמדת התחלה", "הרגלי הלבן מחכה ב־e5. הרגלי השחור עדיין במשבצת ההתחלה d7.", []],
+        ["1 · המהלך של השחור", "הרגלי השחור מתקדם שתי משבצות מ־d7 ל־d5 ונוחת ליד הרגלי הלבן. הוא דילג על d6.", [["d7","d5"]]],
+        ["2 · התגובה שלך: אכילה דרך הילוכו", "הרגלי הלבן זז באלכסון מ־e5 ל־d6. הרגלי השחור יורד מ־d5, אף שלא נחתנו על המשבצת שלו. אפשר לעשות זאת רק מיד.", [["e5","d6",null,"d5"]]]
+      ]
+    }
+  };
+
+  let specialDemoKey = null;
+  let specialDemoFrame = 0;
+
+  function selectSpecialDemo(key) {
+    if (!Object.hasOwn(specialDemos, key)) return;
+    specialDemoKey = key;
+    replaySpecialDemo();
+  }
+
+  function replaySpecialDemo() {
+    if (!specialDemoKey) return;
+    specialDemoFrame = 0;
+    renderSpecialDemo(false);
+  }
+
+  function advanceSpecialDemo() {
+    if (!specialDemoKey || specialDemoFrame >= 2) return;
+    specialDemoFrame += 1;
+    renderSpecialDemo(true);
+  }
+
+  function renderSpecialDemo(animate) {
+    const demo = specialDemos[specialDemoKey];
+    const board = document.getElementById("specialDemoBoard");
+    const position = coursePosition(demo.setup);
+    const frame = demo.frames[specialDemoFrame];
+    const currentMoves = frame[2];
+    for (let step = 1; step <= specialDemoFrame; step++) {
+      for (const [from, to, promote, capture] of demo.frames[step][2]) {
+        const piece = position[from];
+        delete position[from];
+        if (capture) delete position[capture];
+        position[to] = promote ? { ...piece, type: promote } : piece;
+      }
+    }
+    const origins = new Set(currentMoves.map(move => move[0]));
+    const destinations = new Map(currentMoves.map(move => [move[1], move[0]]));
+    const boxes = new Map();
+    const glyphs = { king: "♚", queen: "♛", rook: "♜", bishop: "♝", knight: "♞", pawn: "♟" };
+    board.replaceChildren();
+    for (let row = 0; row < 8; row++) {
+      for (let col = 0; col < 8; col++) {
+        const coordinate = courseSquare(row, col);
+        const box = document.createElement("div");
+        box.className = "square " + ((row + col) % 2 ? "dark" : "light");
+        box.dataset.square = coordinate;
+        boxes.set(coordinate, box);
+        const piece = position[coordinate];
+        if (origins.has(coordinate)) box.classList.add("demo-origin");
+        if (destinations.has(coordinate)) box.classList.add("demo-destination");
+        if (piece) {
+          const token = document.createElement("span");
+          token.className = "demo-piece";
+          token.textContent = piece.side === "w" ? pieces[piece.type].symbol : glyphs[piece.type];
+          box.appendChild(token);
+        }
+        board.appendChild(box);
+      }
+    }
+    if (animate && !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      for (const [to, from] of destinations) {
+        const destination = boxes.get(to);
+        const token = destination.firstElementChild;
+        const origin = boxes.get(from);
+        if (!token?.animate || !origin?.getBoundingClientRect) continue;
+        const start = origin.getBoundingClientRect();
+        const end = destination.getBoundingClientRect();
+        destination.classList.add("demo-moving");
+        const promotion = currentMoves.find(move => move[1] === to)?.[2];
+        const finalGlyph = token.textContent;
+        if (promotion) token.textContent = pieces.pawn.symbol;
+        const travel = token.animate([
+          { transform: "translate(" + (start.left - end.left) + "px," + (start.top - end.top) + "px)" },
+          { transform: "translate(0,0)" }
+        ], { duration: 360, easing: "ease-out" });
+        if (promotion) travel.onfinish = () => { token.textContent = finalGlyph; };
+      }
+    }
+
+    document.getElementById("specialDemoStep").textContent = frame[0];
+    document.getElementById("specialDemoExplanation").textContent = frame[1];
+    const variants = document.getElementById("specialDemoVariants");
+    variants.hidden = selectedSpecial !== "castling";
+    document.getElementById("specialDemoShort").setAttribute("aria-pressed", String(specialDemoKey === "short"));
+    document.getElementById("specialDemoLong").setAttribute("aria-pressed", String(specialDemoKey === "long"));
+    const next = document.getElementById("specialDemoNext");
+    next.hidden = specialDemoFrame === 2;
+    next.textContent = specialDemoFrame === 0 ? "להראות את מהלך היריב" : "להראות את הצעד שלי";
+    document.getElementById("specialDemoReplay").hidden = specialDemoFrame === 0;
+  }
+
   function openSpecialLesson(key) {
     selectedSpecial = key;
     const move = specialMoves[key];
@@ -2219,6 +2379,7 @@
       move.tip;
 
     showScreen("specialLessonScreen");
+    selectSpecialDemo(key === "castling" ? "short" : key);
   }
 
   function returnToSpecialLesson() {

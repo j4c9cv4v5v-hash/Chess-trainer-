@@ -113,3 +113,45 @@ test("stages 3–8 unlock in order and survive save/export/import", () => {
   app("importSaveCode(); showLevels()");
   assert.equal(nodes.overallProgressText.textContent,"100%");
 });
+
+test("stage 2 lessons show the opponent's physical move before the player's and replay without advancing progress", () => {
+  const {app,nodes}=harness();
+  const square=key=>nodes.specialDemoBoard.children.find(child=>child.dataset.square===key);
+  const glyph=key=>square(key).children[0]?.textContent;
+  app("saveProgress({completedPieces:Object.keys(pieces)}); openLevel2(); openSpecialLesson('enPassant')");
+  assert.equal(glyph("d7"),"♟");
+  assert.equal(glyph("e5"),"♙");
+  assert.match(nodes.specialDemoNext.textContent,/היריב/);
+  app("advanceSpecialDemo()");
+  assert.equal(glyph("d7"),undefined);
+  assert.equal(glyph("d5"),"♟");
+  assert.ok(square("d5").classList.contains("demo-destination"));
+  assert.match(nodes.specialDemoStep.textContent,/השחור/);
+  app("advanceSpecialDemo()");
+  assert.equal(glyph("d5"),undefined);
+  assert.equal(glyph("d6"),"♙");
+  assert.match(nodes.specialDemoExplanation.textContent,/רק מיד/);
+  assert.equal(nodes.specialDemoNext.hidden,true);
+  app("replaySpecialDemo()");
+  assert.equal(glyph("d7"),"♟");
+  assert.equal(glyph("d6"),undefined);
+
+  app("openSpecialLesson('castling'); advanceSpecialDemo(); advanceSpecialDemo()");
+  assert.equal(glyph("g1"),"♔");
+  assert.equal(glyph("f1"),"♖");
+  assert.equal(nodes.specialDemoVariants.hidden,false);
+  app("selectSpecialDemo('long'); advanceSpecialDemo(); advanceSpecialDemo()");
+  assert.equal(glyph("c1"),"♔");
+  assert.equal(glyph("d1"),"♖");
+
+  app("openSpecialLesson('promotion'); advanceSpecialDemo()");
+  assert.equal(glyph("h6"),"♚");
+  assert.equal(glyph("a7"),"♙");
+  app("advanceSpecialDemo()");
+  assert.equal(glyph("a7"),undefined);
+  assert.equal(glyph("a8"),"♕");
+  assert.equal(nodes.specialDemoVariants.hidden,true);
+  assert.equal(app("getProgress().completedSpecialMoves.length"),0);
+  app("startSpecialPractice()");
+  assert.ok(nodes.specialPracticeScreen.classList.contains("active"));
+});
